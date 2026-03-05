@@ -1,20 +1,85 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello PhotoController!{% endblock %}
+{% block title %}Galerie photos{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+<div class="max-w-5xl mx-auto px-6 py-10">
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/Users/admin/Desktop/Programming/EBANG_MEZUI/100-Symfony-Projects/9-galerie-photos/src/Controller/PhotoController.php</code></li>
-        <li>Your template at <code>/Users/admin/Desktop/Programming/EBANG_MEZUI/100-Symfony-Projects/9-galerie-photos/templates/photo/index.html.twig</code></li>
-    </ul>
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-white">Galerie</h1>
+            <p class="text-gray-500 text-sm mt-1">{{ photos|length }} photo(s)</p>
+        </div>
+    </div>
+
+    {% if photos is empty %}
+
+        <div class="text-center py-24">
+            <p class="text-6xl mb-4">📷</p>
+            <p class="text-gray-500 mb-6">Aucune photo pour l'instant.</p>
+            <a href="{{ path('app_photo_new') }}"
+               class="bg-white text-gray-900 text-sm px-6 py-3 rounded-xl font-semibold hover:bg-gray-100">
+                Ajouter la première photo
+            </a>
+        </div>
+
+    {% else %}
+
+        {# Grille responsive : 1 col mobile, 2 cols tablette, 3 cols desktop #}
+        <div class="grid grid-cols-1 gap-5">
+
+            {% for photo in photos %}
+
+                <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden group">
+
+                    {# Lien vers la page de détail #}
+                    <a href="{{ path('app_photo_show', { id: photo.id }) }}" class="block">
+
+                        {% if photo.imageName %}
+                            {# vich_uploader_asset() génère l'URL publique du fichier #}
+                            <img
+                                src="{{ vich_uploader_asset(photo, 'photoFile') }}"
+                                alt="{{ photo.titre }}"
+                                class="w-full h-56 object-cover group-hover:opacity-90 transition-opacity"
+                            >
+                        {% else %}
+                            {# Placeholder si pas d'image #}
+                            <div class="w-full h-56 bg-gray-800 flex items-center justify-center">
+                                <span class="text-gray-600 text-4xl">🖼️</span>
+                            </div>
+                        {% endif %}
+
+                    </a>
+
+                    <div class="p-4">
+                        <h2 class="font-semibold text-white text-sm mb-1">{{ photo.titre }}</h2>
+
+                        {% if photo.description %}
+                            <p class="text-gray-500 text-xs mb-3">{{ photo.description|slice(0, 80) }}...</p>
+                        {% endif %}
+
+                        <p class="text-gray-600 text-xs mb-3">
+                            {{ photo.createdAt|date('d/m/Y') }}
+                        </p>
+
+                        <div class="flex gap-3">
+                            <a href="{{ path('app_photo_edit', { id: photo.id }) }}"
+                               class="text-xs text-blue-400 hover:underline">Modifier</a>
+                            <a href="{{ path('app_photo_delete', { id: photo.id }) }}"
+                               class="text-xs text-red-400 hover:underline"
+                               onclick="return confirm('Supprimer cette photo ?')">Supprimer</a>
+                        </div>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
 </div>
+
 {% endblock %}
